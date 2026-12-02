@@ -1,0 +1,308 @@
+import { useState } from 'react'
+import { X, Camera, Thermometer, AlertTriangle, User, Calendar, Plane } from 'lucide-react'
+import { inspections, defects, type Inspection } from '@/data/mockData'
+import { cn } from '@/utils/cn'
+
+const typeBadge: Record<string, string> = {
+  rgb: 'bg-blue-500/20 text-blue-400 border border-blue-500/30',
+  thermal: 'bg-orange-500/20 text-orange-400 border border-orange-500/30',
+  full: 'bg-purple-500/20 text-purple-400 border border-purple-500/30',
+}
+
+const typeLabel: Record<string, string> = {
+  rgb: 'RGB',
+  thermal: 'Тепловой',
+  full: 'Полный',
+}
+
+const statusBadge: Record<string, string> = {
+  completed: 'bg-green-500/20 text-green-400 border border-green-500/30',
+  in_progress: 'bg-yellow-500/20 text-yellow-400 border border-yellow-500/30',
+  planned: 'bg-slate-500/20 text-slate-400 border border-slate-500/30',
+}
+
+const statusLabel: Record<string, string> = {
+  completed: 'Завершено',
+  in_progress: 'В процессе',
+  planned: 'Запланировано',
+}
+
+const defectSeverityBadge: Record<string, string> = {
+  critical: 'bg-red-500/20 text-red-400',
+  warning: 'bg-yellow-500/20 text-yellow-400',
+  info: 'bg-blue-500/20 text-blue-400',
+}
+
+const defectStatusLabel: Record<string, string> = {
+  detected: 'Выявлено',
+  under_review: 'На проверке',
+  in_repair: 'В ремонте',
+  resolved: 'Устранено',
+}
+
+const defectStatusBadge: Record<string, string> = {
+  detected: 'bg-red-500/20 text-red-400',
+  under_review: 'bg-yellow-500/20 text-yellow-400',
+  in_repair: 'bg-orange-500/20 text-orange-400',
+  resolved: 'bg-green-500/20 text-green-400',
+}
+
+function InspectionModal({ inspection, onClose }: { inspection: Inspection; onClose: () => void }) {
+  const inspDefects = defects.filter((d) => d.inspection_id === inspection.id)
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+      <div
+        className="w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-700/50"
+        style={{ backgroundColor: 'var(--bg-secondary)' }}
+      >
+        {/* Header */}
+        <div className="flex items-start justify-between p-6 border-b border-slate-700/50">
+          <div>
+            <h2 className="text-xl font-bold text-slate-100">{inspection.line_name}</h2>
+            <div className="flex items-center gap-3 mt-2">
+              <span className={cn('rounded-full px-2 py-0.5 text-xs font-medium', typeBadge[inspection.type])}>
+                {typeLabel[inspection.type]}
+              </span>
+              <span className={cn('rounded-full px-2 py-0.5 text-xs font-medium', statusBadge[inspection.status])}>
+                {statusLabel[inspection.status]}
+              </span>
+            </div>
+          </div>
+          <button
+            onClick={onClose}
+            className="text-slate-400 hover:text-slate-200 transition-colors p-1"
+          >
+            <X size={22} />
+          </button>
+        </div>
+
+        <div className="p-6 space-y-6">
+          {/* Info row */}
+          <div className="grid grid-cols-3 gap-4">
+            {[
+              { icon: Calendar, label: 'Дата', value: inspection.date },
+              { icon: User, label: 'Пилот', value: inspection.pilot_name },
+              { icon: Plane, label: 'Дефектов', value: String(inspection.defects_count) },
+            ].map(({ icon: Icon, label, value }) => (
+              <div key={label} className="bg-slate-800/60 rounded-xl p-3 flex items-center gap-3">
+                <Icon size={16} className="text-slate-400 flex-shrink-0" />
+                <div>
+                  <div className="text-xs text-slate-500">{label}</div>
+                  <div className="text-sm text-slate-200 font-medium">{value}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* RGB photo section */}
+          {(inspection.type === 'rgb' || inspection.type === 'full') && (
+            <div>
+              <div className="flex items-center gap-2 mb-3">
+                <Camera size={16} className="text-blue-400" />
+                <h3 className="text-slate-200 font-semibold">Медиафайлы (RGB съёмка)</h3>
+              </div>
+              <div
+                className="relative rounded-xl overflow-hidden border border-slate-700/50"
+                style={{ height: 200 }}
+              >
+                <div
+                  className="absolute inset-0"
+                  style={{
+                    background:
+                      'linear-gradient(135deg, #1a2744 0%, #0f172a 30%, #162032 60%, #1e3a5f 100%)',
+                  }}
+                />
+                {/* Simulated power line in photo */}
+                <svg className="absolute inset-0 w-full h-full opacity-40">
+                  <line x1="0" y1="80" x2="100%" y2="90" stroke="#94a3b8" strokeWidth="1.5" />
+                  <line x1="0" y1="100" x2="100%" y2="110" stroke="#94a3b8" strokeWidth="1.5" />
+                  <line x1="40%" y1="0" x2="40%" y2="100%" stroke="#64748b" strokeWidth="3" />
+                  <line x1="20%" y1="30" x2="60%" y2="30" stroke="#64748b" strokeWidth="2" />
+                  <line x1="20%" y1="45" x2="60%" y2="45" stroke="#64748b" strokeWidth="2" />
+                </svg>
+                {/* Frame markers */}
+                <div className="absolute top-4 left-4 bg-black/40 border border-slate-500 rounded px-2 py-1 text-xs text-slate-300">
+                  RGB снимок
+                </div>
+                <div className="absolute top-4 right-4 text-xs text-slate-400 bg-black/40 rounded px-2 py-1">
+                  4096×3072
+                </div>
+                {/* Defect marker */}
+                <div
+                  className="absolute"
+                  style={{ top: '28%', left: '38%' }}
+                >
+                  <div className="relative">
+                    <div className="w-16 h-12 border-2 border-yellow-400 rounded" />
+                    <div className="absolute -top-5 left-0 bg-yellow-500/90 text-black text-xs font-semibold rounded px-1.5 py-0.5 whitespace-nowrap">
+                      Потенциальный дефект
+                    </div>
+                  </div>
+                </div>
+                <div className="absolute bottom-3 left-4 text-xs text-slate-400">
+                  {inspection.date} · DJI Mavic 3T
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Thermal section */}
+          {(inspection.type === 'thermal' || inspection.type === 'full') && (
+            <div>
+              <div className="flex items-center gap-2 mb-3">
+                <Thermometer size={16} className="text-orange-400" />
+                <h3 className="text-slate-200 font-semibold">Тепловизионный анализ</h3>
+              </div>
+              <div
+                className="relative rounded-xl overflow-hidden border border-slate-700/50"
+                style={{ height: 200 }}
+              >
+                <div
+                  className="absolute inset-0"
+                  style={{
+                    background:
+                      'linear-gradient(135deg, #1a0a2e 0%, #0d2b4a 25%, #0a4a2a 50%, #3a4a0a 70%, #4a2a0a 85%, #5a1010 100%)',
+                  }}
+                />
+                {/* Thermal gradient overlay */}
+                <div
+                  className="absolute inset-0 opacity-70"
+                  style={{
+                    background:
+                      'radial-gradient(ellipse at 55% 45%, #ef4444 0%, #f59e0b 25%, #10b981 50%, #3b82f6 75%, #1e1b4b 100%)',
+                  }}
+                />
+                <div className="absolute top-4 left-4 bg-black/50 rounded px-2 py-1 text-xs text-slate-300">
+                  ТЕПЛОВИЗОР
+                </div>
+                {/* Temperature scale */}
+                <div className="absolute right-3 top-4 bottom-4 w-4 rounded overflow-hidden"
+                  style={{ background: 'linear-gradient(to bottom, #ef4444, #f59e0b, #10b981, #3b82f6)' }}
+                />
+                <div className="absolute right-9 top-4 text-xs text-white">+68°C</div>
+                <div className="absolute right-9 bottom-4 text-xs text-white">+22°C</div>
+                {/* Anomaly highlight */}
+                <div
+                  className="absolute border-2 border-white rounded"
+                  style={{ top: '30%', left: '50%', width: 50, height: 40 }}
+                >
+                  <div className="absolute -top-5 left-0 bg-red-500 text-white text-xs font-bold rounded px-1 py-0.5 whitespace-nowrap">
+                    Аномалия +18°C
+                  </div>
+                </div>
+              </div>
+              <div className="mt-2 text-xs text-slate-400">
+                Выявлено превышение температуры контактного соединения на 18°C относительно нормы
+              </div>
+            </div>
+          )}
+
+          {/* Defects found */}
+          {inspDefects.length > 0 && (
+            <div>
+              <div className="flex items-center gap-2 mb-3">
+                <AlertTriangle size={16} className="text-yellow-400" />
+                <h3 className="text-slate-200 font-semibold">Выявленные дефекты ({inspDefects.length})</h3>
+              </div>
+              <div className="space-y-2">
+                {inspDefects.map((defect) => (
+                  <div
+                    key={defect.id}
+                    className="flex items-center justify-between bg-slate-800/60 rounded-lg p-3"
+                  >
+                    <div className="flex-1 min-w-0 mr-3">
+                      <div className="text-sm text-slate-200">{defect.description}</div>
+                      <div className="text-xs text-slate-500 mt-0.5">Опора №{defect.tower_number}</div>
+                    </div>
+                    <div className="flex items-center gap-2 flex-shrink-0">
+                      <span className={cn('rounded-full px-2 py-0.5 text-xs font-medium', defectSeverityBadge[defect.severity])}>
+                        {defect.severity === 'critical' ? 'Крит.' : defect.severity === 'warning' ? 'Предупр.' : 'Инфо'}
+                      </span>
+                      <span className={cn('rounded-full px-2 py-0.5 text-xs font-medium', defectStatusBadge[defect.status])}>
+                        {defectStatusLabel[defect.status]}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {inspDefects.length === 0 && (
+            <div className="text-center py-6 text-slate-500">
+              Дефекты не обнаружены
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export default function InspectionsPage() {
+  const [selected, setSelected] = useState<Inspection | null>(null)
+
+  const sorted = [...inspections].sort(
+    (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
+  )
+
+  return (
+    <div className="p-6">
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold text-slate-100">Инспекции</h1>
+        <p className="text-slate-400 mt-1 text-sm">
+          История обследований линий с помощью дронов
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+        {sorted.map((insp) => (
+          <button
+            key={insp.id}
+            onClick={() => setSelected(insp)}
+            className="text-left bg-slate-800 border border-slate-700/50 rounded-xl p-5 hover:border-slate-600 transition-all duration-150 hover:bg-slate-800/80"
+          >
+            <div className="flex items-start justify-between mb-3">
+              <div className="flex gap-2">
+                <span className={cn('rounded-full px-2 py-0.5 text-xs font-medium', typeBadge[insp.type])}>
+                  {typeLabel[insp.type]}
+                </span>
+                <span className={cn('rounded-full px-2 py-0.5 text-xs font-medium', statusBadge[insp.status])}>
+                  {statusLabel[insp.status]}
+                </span>
+              </div>
+              {insp.defects_count > 0 && (
+                <span className="bg-red-500/20 text-red-400 rounded-full px-2 py-0.5 text-xs font-medium">
+                  {insp.defects_count} деф.
+                </span>
+              )}
+            </div>
+
+            <div className="text-slate-100 font-semibold text-sm leading-tight mb-3">
+              {insp.line_name}
+            </div>
+
+            <div className="space-y-1.5 text-xs text-slate-400">
+              <div className="flex items-center gap-1.5">
+                <Calendar size={12} />
+                <span>{insp.date}</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <User size={12} />
+                <span>{insp.pilot_name}</span>
+              </div>
+            </div>
+          </button>
+        ))}
+      </div>
+
+      {selected && (
+        <InspectionModal
+          inspection={selected}
+          onClose={() => setSelected(null)}
+        />
+      )}
+    </div>
+  )
+}
