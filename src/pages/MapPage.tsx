@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import * as maplibregl from 'maplibre-gl'
+import { setWorkerUrl } from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
+// @ts-ignore
+import MaplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
+
+setWorkerUrl(MaplibreWorkerUrl)
 import { towers, powerLines } from '@/data/mockData'
 import { cn } from '@/utils/cn'
 
