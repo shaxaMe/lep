@@ -1,6 +1,6 @@
 import { useRef, useMemo, useEffect, useState } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { OrbitControls, Stars, Line } from '@react-three/drei'
+import { OrbitControls, Stars } from '@react-three/drei'
 import * as THREE from 'three'
 
 // ─── Layout constants ──────────────────────────────────────────────────────────
@@ -26,17 +26,6 @@ const statusGlow = { normal: '#00ff99', warning: '#ffaa00', critical: '#ff2244' 
 
 // ─── Mission timing (seconds, looping) ────────────────────────────────────────
 const CYCLE = 36
-const PHASES = [
-  { t0: 0,  t1: 2,  name: 'takeoff' },
-  { t0: 2,  t1: 6,  name: 'inspect0' },
-  { t0: 6,  t1: 9,  name: 'fly1' },
-  { t0: 9,  t1: 13, name: 'inspect1' },
-  { t0: 13, t1: 16, name: 'fly2' },
-  { t0: 16, t1: 20, name: 'inspect2' },
-  { t0: 20, t1: 23, name: 'approach_break' },
-  { t0: 23, t1: 32, name: 'scan' },
-  { t0: 32, t1: 36, name: 'alert' },
-]
 
 function lerp3(a: THREE.Vector3, b: THREE.Vector3, t: number) {
   return new THREE.Vector3().lerpVectors(a, b, Math.max(0, Math.min(1, t)))
@@ -712,7 +701,6 @@ function WireParticles() {
     const pa = ref.current.geometry.attributes.position
     for (let i = 0; i < count; i++) {
       let x = pa.getX(i) + speeds[i] * 0.04
-      const segIdx = Math.floor(Math.random() * (TOWER_XS.length - 2))
       if (x > TOWER_XS[TOWER_XS.length - 2] - 1) {
         x = TOWER_XS[0] + Math.random() * 5
       }

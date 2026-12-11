@@ -236,7 +236,7 @@ export default function MapPage() {
       // --- Drone animation per line ---
       const droneColors = ['#06b6d4', '#a855f7', '#f59e0b']
 
-      Object.entries(lineGroups).forEach(([lineId, lineTowers], lineIdx) => {
+      Object.entries(lineGroups).forEach(([_lineId, lineTowers], lineIdx) => {
         const sorted = [...lineTowers].sort((a, b) => a.number - b.number)
         const path = sorted.map((t) => [t.longitude, t.latitude])
         if (path.length < 2) return
@@ -262,7 +262,7 @@ export default function MapPage() {
       function animateDrones() {
         const elapsed = (performance.now() - startTime) * speed
 
-        droneMarkersRef.current.forEach((marker, i) => {
+        droneMarkersRef.current.forEach((marker) => {
           const el = marker.getElement()
           const path: number[][] = (el as any)._path
           const offset: number = (el as any)._offset ?? 0
