@@ -3,7 +3,7 @@ import { Zap, LayoutDashboard, Map, ClipboardList, Bug, Box } from 'lucide-react
 import { cn } from '@/utils/cn'
 
 const navItems = [
-  { to: '/', icon: LayoutDashboard, label: 'Dashboard' },
+  { to: '/', icon: LayoutDashboard, label: 'Главная' },
   { to: '/map', icon: Map, label: 'Карта' },
   { to: '/inspections', icon: ClipboardList, label: 'Инспекции' },
   { to: '/defects', icon: Bug, label: 'Дефекты' },
@@ -24,8 +24,8 @@ export default function Layout() {
             <Zap size={18} className="text-white" />
           </div>
           <div>
-            <div className="text-slate-100 font-semibold text-sm leading-tight">ЛЭП Monitor</div>
-            <div className="text-slate-500 text-xs">v1.0 MVP</div>
+            <div className="text-slate-100 font-semibold text-sm leading-tight">Мониторинг ЛЭП</div>
+            <div className="text-blue-400 text-xs font-medium">UZINFOCOM</div>
           </div>
         </div>
 
@@ -54,7 +54,7 @@ export default function Layout() {
         {/* Footer */}
         <div className="px-6 py-4 border-t border-slate-700/50">
           <div className="text-xs text-slate-500">УзИнфоком © 2026</div>
-          <div className="text-xs text-slate-600 mt-0.5">Мониторинг ЛЭП</div>
+          <div className="text-xs text-slate-600 mt-0.5">12 дронов DJI Matrice 4T</div>
         </div>
       </aside>
 

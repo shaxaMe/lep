@@ -21,10 +21,12 @@ export interface Inspection {
   line_id: string
   line_name: string
   date: string
-  type: 'rgb' | 'thermal' | 'full'
+  type: 'rgb' | 'thermal' | 'full' | 'post_weather'
   status: 'completed' | 'in_progress' | 'planned'
   defects_count: number
   pilot_name: string
+  isEmergency?: boolean
+  weatherEvent?: string
 }
 
 export interface Defect {
@@ -35,11 +37,14 @@ export interface Defect {
   line_name: string
   type: 'physical' | 'thermal' | 'corrosion'
   severity: 'critical' | 'warning' | 'info'
-  status: 'detected' | 'under_review' | 'in_repair' | 'resolved'
+  status: 'detected' | 'under_review' | 'task_assigned' | 'in_repair' | 're_inspection' | 'resolved'
   description: string
   detected_at: string
   lat: number
   lng: number
+  isPotential?: boolean
+  task_assignee?: string
+  re_inspection_date?: string
 }
 
 export interface Stats {
@@ -49,6 +54,8 @@ export interface Stats {
   active_defects: number
   critical_defects: number
   resolved_this_month: number
+  weather_inspections: number
+  re_inspection_count: number
 }
 
 export const powerLines: PowerLine[] = [
@@ -79,21 +86,21 @@ export const powerLines: PowerLine[] = [
 ]
 
 export const towers: Tower[] = [
-  // Line 1
-  { id: 't-1', line_id: 'line-1', number: 1, latitude: 41.299, longitude: 69.240, status: 'normal' },
-  { id: 't-2', line_id: 'line-1', number: 2, latitude: 41.325, longitude: 69.280, status: 'warning' },
-  { id: 't-3', line_id: 'line-1', number: 3, latitude: 41.350, longitude: 69.320, status: 'normal' },
-  { id: 't-4', line_id: 'line-1', number: 4, latitude: 41.375, longitude: 69.360, status: 'critical' },
-  // Line 2
-  { id: 't-5', line_id: 'line-2', number: 1, latitude: 41.470, longitude: 69.590, status: 'normal' },
-  { id: 't-6', line_id: 'line-2', number: 2, latitude: 41.455, longitude: 69.558, status: 'warning' },
-  { id: 't-7', line_id: 'line-2', number: 3, latitude: 41.440, longitude: 69.526, status: 'normal' },
-  { id: 't-8', line_id: 'line-2', number: 4, latitude: 41.425, longitude: 69.494, status: 'normal' },
-  // Line 3
-  { id: 't-9',  line_id: 'line-3', number: 1, latitude: 41.280, longitude: 69.200, status: 'normal' },
-  { id: 't-10', line_id: 'line-3', number: 2, latitude: 41.265, longitude: 69.215, status: 'critical' },
-  { id: 't-11', line_id: 'line-3', number: 3, latitude: 41.250, longitude: 69.230, status: 'normal' },
-  { id: 't-12', line_id: 'line-3', number: 4, latitude: 41.235, longitude: 69.245, status: 'warning' },
+  // Line 1 — ЛЭП-220kV (G'arbiy yo'nalish)
+  { id: 't-1',  line_id: 'line-1', number: 1, latitude: 41.332, longitude: 69.198, status: 'normal' },
+  { id: 't-2',  line_id: 'line-1', number: 2, latitude: 41.360, longitude: 69.235, status: 'warning' },
+  { id: 't-3',  line_id: 'line-1', number: 3, latitude: 41.381, longitude: 69.268, status: 'normal' },
+  { id: 't-4',  line_id: 'line-1', number: 4, latitude: 41.400, longitude: 69.312, status: 'critical' },
+  // Line 2 — ЛЭП-110kV (Shimoliy yo'nalish)
+  { id: 't-5',  line_id: 'line-2', number: 1, latitude: 41.422, longitude: 69.375, status: 'normal' },
+  { id: 't-6',  line_id: 'line-2', number: 2, latitude: 41.408, longitude: 69.432, status: 'warning' },
+  { id: 't-7',  line_id: 'line-2', number: 3, latitude: 41.382, longitude: 69.468, status: 'normal' },
+  { id: 't-8',  line_id: 'line-2', number: 4, latitude: 41.352, longitude: 69.502, status: 'normal' },
+  // Line 3 — ЛЭП-35kV (Janubiy yo'nalish)
+  { id: 't-9',  line_id: 'line-3', number: 1, latitude: 41.292, longitude: 69.318, status: 'normal' },
+  { id: 't-10', line_id: 'line-3', number: 2, latitude: 41.270, longitude: 69.278, status: 'critical' },
+  { id: 't-11', line_id: 'line-3', number: 3, latitude: 41.248, longitude: 69.245, status: 'normal' },
+  { id: 't-12', line_id: 'line-3', number: 4, latitude: 41.228, longitude: 69.212, status: 'warning' },
 ]
 
 export const inspections: Inspection[] = [
@@ -157,6 +164,30 @@ export const inspections: Inspection[] = [
     defects_count: 1,
     pilot_name: 'Дониёр Мирзаев',
   },
+  {
+    id: 'insp-7',
+    line_id: 'line-1',
+    line_name: 'ЛЭП-220kV Ташкент-Северная',
+    date: '2026-12-08',
+    type: 'post_weather',
+    status: 'completed',
+    defects_count: 2,
+    pilot_name: 'Алишер Каримов',
+    isEmergency: true,
+    weatherEvent: 'Сильный ветер 28 м/с',
+  },
+  {
+    id: 'insp-8',
+    line_id: 'line-3',
+    line_name: 'ЛЭП-35kV Ташкент-Юг',
+    date: '2026-12-10',
+    type: 'post_weather',
+    status: 'in_progress',
+    defects_count: 0,
+    pilot_name: 'Санжар Рахимов',
+    isEmergency: true,
+    weatherEvent: 'Гололёд на проводах',
+  },
 ]
 
 export const defects: Defect[] = [
@@ -168,11 +199,13 @@ export const defects: Defect[] = [
     line_name: 'ЛЭП-220kV Ташкент-Северная',
     type: 'physical',
     severity: 'critical',
-    status: 'in_repair',
+    status: 're_inspection',
     description: 'Деформация несущей конструкции опоры №4, наклон более 5°',
     detected_at: '2026-11-28T09:14:00Z',
     lat: 41.375,
     lng: 69.360,
+    isPotential: true,
+    re_inspection_date: '2026-12-15',
   },
   {
     id: 'def-2',
@@ -187,6 +220,7 @@ export const defects: Defect[] = [
     detected_at: '2026-11-28T10:32:00Z',
     lat: 41.325,
     lng: 69.280,
+    isPotential: true,
   },
   {
     id: 'def-3',
@@ -197,10 +231,11 @@ export const defects: Defect[] = [
     type: 'thermal',
     severity: 'warning',
     status: 'detected',
-    description: 'Перегрев соединительной муфты на опоре №2, температура +12°C выше нормы',
+    description: 'Потенциальный перегрев соединительной муфты на опоре №2 — требуется техническая проверка',
     detected_at: '2026-11-28T10:45:00Z',
     lat: 41.325,
     lng: 69.280,
+    isPotential: true,
   },
   {
     id: 'def-4',
@@ -210,11 +245,13 @@ export const defects: Defect[] = [
     line_name: 'ЛЭП-110kV Чирчик-Янгиюль',
     type: 'thermal',
     severity: 'warning',
-    status: 'under_review',
-    description: 'Аномальный нагрев изолятора на опоре №2 линии 110kV',
+    status: 'task_assigned',
+    description: 'Температурная аномалия изолятора на опоре №2 линии 110kV',
     detected_at: '2026-11-25T14:20:00Z',
     lat: 41.455,
     lng: 69.558,
+    isPotential: true,
+    task_assignee: 'Мухаммад Ёкубов',
   },
   {
     id: 'def-5',
@@ -229,6 +266,7 @@ export const defects: Defect[] = [
     detected_at: '2026-11-30T11:05:00Z',
     lat: 41.265,
     lng: 69.215,
+    isPotential: true,
   },
   {
     id: 'def-6',
@@ -243,6 +281,7 @@ export const defects: Defect[] = [
     detected_at: '2026-11-30T12:18:00Z',
     lat: 41.235,
     lng: 69.245,
+    isPotential: true,
   },
   {
     id: 'def-7',
@@ -257,6 +296,7 @@ export const defects: Defect[] = [
     detected_at: '2026-10-02T09:30:00Z',
     lat: 41.280,
     lng: 69.200,
+    isPotential: true,
   },
   {
     id: 'def-8',
@@ -272,28 +312,60 @@ export const defects: Defect[] = [
     lat: 41.299,
     lng: 69.240,
   },
+  {
+    id: 'def-9',
+    inspection_id: 'insp-7',
+    tower_id: 't-3',
+    tower_number: 3,
+    line_name: 'ЛЭП-220kV Ташкент-Северная',
+    type: 'physical',
+    severity: 'critical',
+    status: 'under_review',
+    description: 'Механическое повреждение гирлянды изоляторов после ветровой нагрузки',
+    detected_at: '2026-12-08T07:30:00Z',
+    lat: 41.350,
+    lng: 69.320,
+    isPotential: true,
+  },
+  {
+    id: 'def-10',
+    inspection_id: 'insp-7',
+    tower_id: 't-4',
+    tower_number: 4,
+    line_name: 'ЛЭП-220kV Ташкент-Северная',
+    type: 'corrosion',
+    severity: 'warning',
+    status: 'detected',
+    description: 'Смещение болтовых зажимов проводов на опоре №4 после ветрового воздействия',
+    detected_at: '2026-12-08T08:15:00Z',
+    lat: 41.375,
+    lng: 69.360,
+    isPotential: true,
+  },
 ]
 
 export const stats: Stats = {
   total_lines: 3,
   total_towers: 12,
-  total_inspections: 6,
-  active_defects: 6,
-  critical_defects: 2,
+  total_inspections: 8,
+  active_defects: 8,
+  critical_defects: 3,
   resolved_this_month: 2,
+  weather_inspections: 2,
+  re_inspection_count: 1,
 }
 
 export const monthlyInspections = [
-  { month: 'Июл', count: 3 },
-  { month: 'Авг', count: 5 },
-  { month: 'Сен', count: 4 },
-  { month: 'Окт', count: 6 },
-  { month: 'Ноя', count: 7 },
-  { month: 'Дек', count: 2 },
+  { month: 'Июл', count: 3, weather: 0 },
+  { month: 'Авг', count: 5, weather: 1 },
+  { month: 'Сен', count: 4, weather: 0 },
+  { month: 'Окт', count: 6, weather: 1 },
+  { month: 'Ноя', count: 7, weather: 0 },
+  { month: 'Дек', count: 4, weather: 2 },
 ]
 
 export const defectsByType = [
-  { name: 'Физические', value: 3, color: '#ef4444' },
+  { name: 'Физические', value: 4, color: '#ef4444' },
   { name: 'Тепловые', value: 3, color: '#f59e0b' },
-  { name: 'Коррозия', value: 2, color: '#06b6d4' },
+  { name: 'Коррозия', value: 3, color: '#06b6d4' },
 ]

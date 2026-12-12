@@ -17,6 +17,14 @@ import {
   Layers,
   TowerControl,
   ClipboardList,
+  CloudLightning,
+  RotateCcw,
+  Plane,
+  Brain,
+  UserCheck,
+  Wrench,
+  CheckCircle2,
+  ChevronRight,
 } from 'lucide-react'
 import { stats, monthlyInspections, defectsByType, inspections, defects } from '@/data/mockData'
 import { cn } from '@/utils/cn'
@@ -49,6 +57,7 @@ const typeLabel: Record<string, string> = {
   rgb: 'RGB',
   thermal: 'Тепловой',
   full: 'Полный',
+  post_weather: 'После непогоды',
 }
 
 const statCards = [
@@ -67,7 +76,7 @@ const statCards = [
     bg: 'bg-cyan-500/10',
   },
   {
-    label: 'Инспекций',
+    label: 'Всего инспекций',
     value: stats.total_inspections,
     icon: ClipboardList,
     color: 'text-purple-400',
@@ -94,14 +103,41 @@ const statCards = [
     color: 'text-green-400',
     bg: 'bg-green-500/10',
   },
+  {
+    label: 'Аварийных инспекций',
+    value: stats.weather_inspections,
+    icon: CloudLightning,
+    color: 'text-amber-400',
+    bg: 'bg-amber-500/10',
+  },
+  {
+    label: 'Повторных обследований',
+    value: stats.re_inspection_count,
+    icon: RotateCcw,
+    color: 'text-sky-400',
+    bg: 'bg-sky-500/10',
+  },
+]
+
+const cycleSteps = [
+  { label: 'Обследование', icon: Plane, color: 'text-blue-400' },
+  { label: 'Анализ ИИ', icon: Brain, color: 'text-purple-400' },
+  { label: 'Верификация', icon: UserCheck, color: 'text-cyan-400' },
+  { label: 'Устранение', icon: Wrench, color: 'text-orange-400' },
+  { label: 'Контроль', icon: CheckCircle2, color: 'text-green-400' },
 ]
 
 const CustomTooltip = ({ active, payload, label }: any) => {
   if (active && payload && payload.length) {
     return (
-      <div className="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm">
+      <div className="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm space-y-1">
         <p className="text-slate-400">{label}</p>
-        <p className="text-blue-400 font-semibold">{payload[0].value} инспекций</p>
+        {payload[0]?.value > 0 && (
+          <p className="text-blue-400 font-semibold">{payload[0].value} плановых</p>
+        )}
+        {payload[1]?.value > 0 && (
+          <p className="text-amber-400 font-semibold">{payload[1].value} аварийных</p>
+        )}
       </div>
     )
   }
@@ -126,12 +162,28 @@ export default function DashboardPage() {
           Интеллектуальный мониторинг ЛЭП
         </h1>
         <p className="text-slate-400 mt-1 text-sm">
-          Система контроля состояния линий электропередачи — Ташкентский регион
+          Единый реестр обследований ЛЭП · 12 дронов DJI Matrice 4T · Ташкентский регион
         </p>
       </div>
 
+      {/* Cycle strip */}
+      <div className="flex items-center gap-2 bg-slate-800/60 border border-slate-700/40 rounded-xl px-5 py-3 overflow-x-auto">
+        <div className="text-xs text-slate-500 uppercase tracking-wider flex-shrink-0 mr-1">Цикл работы:</div>
+        {cycleSteps.map(({ label, icon: Icon, color }, i) => (
+          <div key={label} className="flex items-center gap-1.5 flex-shrink-0">
+            <div className="flex items-center gap-1.5">
+              <Icon size={14} className={color} />
+              <span className="text-xs text-slate-300 font-medium">{label}</span>
+            </div>
+            {i < cycleSteps.length - 1 && (
+              <ChevronRight size={14} className="text-slate-600 ml-1" />
+            )}
+          </div>
+        ))}
+      </div>
+
       {/* Stat cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {statCards.map((card) => {
           const Icon = card.icon
           return (
@@ -155,13 +207,26 @@ export default function DashboardPage() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Bar chart */}
         <div className="bg-slate-800 border border-slate-700/50 rounded-xl p-5">
-          <h2 className="text-slate-100 font-semibold mb-4">Инспекции по месяцам</h2>
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-slate-100 font-semibold">Инспекции по месяцам</h2>
+            <div className="flex items-center gap-4 text-xs">
+              <span className="flex items-center gap-1.5 text-slate-400">
+                <span className="w-2.5 h-2.5 rounded-sm bg-blue-500 inline-block" />
+                Плановые
+              </span>
+              <span className="flex items-center gap-1.5 text-slate-400">
+                <span className="w-2.5 h-2.5 rounded-sm bg-amber-500 inline-block" />
+                Аварийные
+              </span>
+            </div>
+          </div>
           <ResponsiveContainer width="100%" height={220}>
-            <BarChart data={monthlyInspections} barSize={28}>
+            <BarChart data={monthlyInspections} barSize={22} barGap={2}>
               <XAxis dataKey="month" tick={{ fill: '#94a3b8', fontSize: 12 }} axisLine={false} tickLine={false} />
               <YAxis tick={{ fill: '#94a3b8', fontSize: 12 }} axisLine={false} tickLine={false} />
               <Tooltip content={<CustomTooltip />} cursor={{ fill: 'rgba(255,255,255,0.04)' }} />
-              <Bar dataKey="count" fill="#3b82f6" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="count" name="Плановые" fill="#3b82f6" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="weather" name="Аварийные" fill="#f59e0b" radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -213,6 +278,9 @@ export default function DashboardPage() {
                   <div className="text-xs text-slate-500 mt-0.5">{insp.date} · {insp.pilot_name}</div>
                 </div>
                 <div className="flex items-center gap-2">
+                  {insp.isEmergency && (
+                    <span className="w-1.5 h-1.5 rounded-full bg-red-400 animate-pulse" />
+                  )}
                   <span className="rounded-full px-2 py-0.5 text-xs font-medium bg-slate-700 text-slate-300">
                     {typeLabel[insp.type]}
                   </span>
@@ -235,8 +303,13 @@ export default function DashboardPage() {
                 className="flex items-start justify-between py-2 border-b border-slate-700/40 last:border-0"
               >
                 <div className="flex-1 min-w-0 mr-3">
-                  <div className="text-sm text-slate-200 font-medium truncate">{def.description}</div>
-                  <div className="text-xs text-slate-500 mt-0.5">
+                  <div className="flex items-center gap-1.5 mb-0.5">
+                    {def.isPotential && (
+                      <span className="bg-amber-500/20 text-amber-400 text-xs rounded px-1 py-0.5 leading-none flex-shrink-0">AI</span>
+                    )}
+                    <div className="text-sm text-slate-200 font-medium truncate">{def.description}</div>
+                  </div>
+                  <div className="text-xs text-slate-500">
                     Опора №{def.tower_number} · {def.line_name}
                   </div>
                 </div>
