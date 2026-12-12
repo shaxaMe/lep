@@ -548,6 +548,8 @@ export default function MapPage() {
   const inspRef = useRef<{ queue: Tower[]; idx: number; active: boolean }>({ queue: [], idx: 0, active: false })
   const timeoutsRef = useRef<ReturnType<typeof setTimeout>[]>([])
 
+  const routeCoordsRef = useRef<[number, number][]>([])
+
   const [mapView, setMapView] = useState<MapView>('2d')
   const currentStyleRef = useRef<'dark' | 'satellite'>('dark')
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
@@ -590,6 +592,7 @@ export default function MapPage() {
       flyTo(baseLng, baseLat, 4000, () => {
         inspRef.current.active = false
         if (droneElRef.current) droneElRef.current.style.display = 'none'
+        routeCoordsRef.current = []
         if (mapRef.current) setRouteCoords(mapRef.current, [])
         setInspState('done')
         setCurrentIdx(-1)
@@ -725,14 +728,19 @@ export default function MapPage() {
     const wantSat = mapView === 'satellite'
     const isSat = currentStyleRef.current === 'satellite'
 
+    const restoreRoute = () => {
+      setupRouteLayer(map)
+      if (routeCoordsRef.current.length > 0) setRouteCoords(map, routeCoordsRef.current)
+    }
+
     if (wantSat && !isSat) {
       currentStyleRef.current = 'satellite'
       map.setStyle(SAT_STYLE as maplibregl.StyleSpecification)
-      map.once('styledata', () => setupRouteLayer(map))
+      map.once('styledata', restoreRoute)
     } else if (!wantSat && isSat) {
       currentStyleRef.current = 'dark'
       map.setStyle(DARK_STYLE)
-      map.once('styledata', applyPitch)
+      map.once('styledata', () => { restoreRoute(); applyPitch() })
     } else {
       if (map.isStyleLoaded()) applyPitch()
       else map.once('styledata', applyPitch)
@@ -769,6 +777,7 @@ export default function MapPage() {
         ...queue.map(t => [t.longitude, t.latitude] as [number, number]),
         base,
       ]
+      routeCoordsRef.current = routeCoords
       setRouteCoords(map, routeCoords)
     }
 
@@ -782,6 +791,7 @@ export default function MapPage() {
     timeoutsRef.current.forEach(clearTimeout)
     timeoutsRef.current = []
     if (droneElRef.current) droneElRef.current.style.display = 'none'
+    routeCoordsRef.current = []
     if (mapRef.current) setRouteCoords(mapRef.current, [])
     setInspState('idle')
     setCurrentIdx(-1)
